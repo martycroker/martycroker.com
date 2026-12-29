@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nat Reps Concierge Service</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f3b2e,#0a2219);--card:light-dark(#ffffff,#13342a);--ink:light-dark(#14201b,#eef4f0);--on:#f6fbf8;--mute:light-dark(#4d5e56,#a9bdb3);--acc:#ff6b4a;--line:light-dark(#dfe7e2,#24493c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:40px 0 18px}
+header p.k{margin:0 0 6px;color:var(--acc);font-weight:600}
+header h1{font-size:clamp(36px,7vw,52px)}
+header p.s{margin:10px 0 0;color:#cfe2d8;max-width:560px}
+</style>
+<header class="wrap">
+<p class="k">Open 24/7 for one very special client</p>
+<h1>Nat Reps Concierge Service</h1>
+<p class="s">Pick from the menu, choose a time, and your personal concierge will make it happen. Payment is accepted in kisses, hugs and admiring looks.</p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding-bottom:8px}
+.svc{display:flex;gap:12px;align-items:flex-start;text-align:start;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:16px;min-height:44px;transition:transform .15s,border-color .15s}
+.svc:hover{transform:translateY(-2px)}
+.svc[aria-pressed=true]{border-color:var(--acc)}
+.svc svg{flex:none;width:40px;height:40px;border-radius:12px;background:#ffe5de;padding:8px;color:#c2381c}
+.svc b{display:block;font-size:17px}
+.svc span{display:block;color:var(--mute);font-size:14px}
+.svc em{display:block;font-style:normal;color:#c2381c;font-weight:600;font-size:14px;margin-top:4px}
+:root[data-theme=dark] .svc em{color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .svc em{color:var(--acc)}}
+</style>
+<main class="wrap">
+
+<style>
+.book{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;margin:8px 0 22px}
+.book h2{font-size:30px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.go{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;font-size:18px}
+.chosen{margin:6px 0 0;color:var(--mute)}
+.chosen strong{color:var(--ink)}
+</style>
+<section class="book" id="book" aria-labelledby="bh">
+<h2 id="bh">Make a booking</h2>
+<p class="chosen" id="chosen">Choose a service here, or tap one on the menu below.</p>
+<form id="form">
+<div class="row">
+<div><label for="svc">Service</label><select id="svc" required></select></div>
+<div><label for="day">Date</label><input id="day" type="date" required></div>
+<div><label for="tm">Time</label><input id="tm" type="time" value="09:00" required></div>
+</div>
+<div style="margin-top:12px"><label for="note">Special requests</label><textarea id="note" placeholder="Extra foam on the flat white, gentle on the shoulders, scenic route please…"></textarea></div>
+<button class="go" type="submit">Book it</button>
+</form>
+</section>
+<h2 style="font-size:28px;margin:18px 0 12px">The menu</h2>
+<div class="grid" id="grid"></div>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(5,20,14,.6);display:none;place-items:center;padding:18px;z-index:9}
+.dlg.on{display:grid}
+.dlg div{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:420px;width:100%}
+.dlg h2{font-size:32px;color:#c2381c}
+.dlg p{margin:10px 0}
+.dlg pre{white-space:pre-wrap;background:light-dark(#f2f6f4,#0f2a21);border-radius:12px;padding:12px;font:14px/1.5 Outfit,sans-serif;margin:12px 0}
+.dlg .b{display:flex;gap:10px;flex-wrap:wrap}
+.dlg button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.dlg button.p,.dlg a.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.dlg a.p{flex:1 1 100%;display:grid;place-items:center;min-height:50px;border-radius:12px;text-decoration:none;font-weight:600}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh">
+<div>
+<h2 id="dh">Booking received</h2>
+<p id="dmsg">Your concierge has been notified and is already smiling.</p>
+<pre id="dtext"></pre>
+<div class="b"><a class="p" id="sms" href="sms:">Text it to Marty</a><button type="button" id="copy">Copy</button><button type="button" id="close">Done</button></div>
+</div>
+</div>
+
+<style>
+.list{padding-bottom:40px}
+.list h2{font-size:28px;margin:6px 0 12px}
+.bk{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.bk b{display:block}
+.bk span{color:#cfe2d8;font-size:14px}
+.bk button{min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--on);padding:0 14px}
+.bk.done{opacity:.6}
+.empty{color:#cfe2d8}
+footer{color:#a9c4b7;font-size:13px;padding:0 0 30px}
+</style>
+<section class="list" aria-labelledby="lh">
+<h2 id="lh">Your bookings</h2>
+<div id="list"><p class="empty">No bookings yet. Your concierge is waiting by the phone.</p></div>
+</section>
+</main>
+<footer class="wrap">Terms: all services subject to availability, cuddles, and the occasional Nat rep. No refunds on kisses.</footer>
+
+<script>
+{
+const S=[
+{id:'taxi',n:'Taxi service',d:'Airport runs, late pick-ups, scenic routes',p:'1 kiss per km',i:'M5 17h14M6 17l1.5-5h9L18 17M8 17v2M16 17v2M7.5 12l1-3h7l1 3'},
+{id:'massage',n:'Massage',d:'Shoulders, back, feet: you choose',p:'Paid in contented sighs',i:'M8 6a2 2 0 1 0 0 .1M4 14h16M6 14c0-3 2-5 6-5s6 2 6 5M5 18h14'},
+{id:'coffee',n:'Coffee order',d:'Your usual, delivered hot',p:'1 hug on arrival',i:'M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2 2 0 0 1 0 4H16M8 4v2M11 4v2'},
+{id:'walk',n:'Morning walk',d:'Coastal stroll, coffee optional',p:'Free with a smile',i:'M13 4a1.5 1.5 0 1 0 0 .1M11 21l1.5-5-2-2 1-4 3 2 2 1M10 10l-2 3'},
+{id:'lawn',n:'Lawn mowing',d:'Stripes optional, shirt optional',p:'1 admiring look from the window',i:'M4 18h16M6 18l2-8h8l2 8M12 10V5M9 5h6'},
+{id:'dinner',n:'Dinner, cooked',d:'Something delicious, dishes done',p:'Compliments to the chef',i:'M6 4v7a2 2 0 0 0 4 0V4M8 11v9M15 4c-2 0-2 5 0 6v10'},
+{id:'fix',n:'Handyman',d:'Shelves, wifi, wobbly things',p:'1 cuddle per fix',i:'M14 6a4 4 0 0 0-5 5l-5 5 2 2 5-5a4 4 0 0 0 5-5l-2 2-2-2z'},
+{id:'choc',n:'Chocolate delivery',d:'Your favourite, emergency or otherwise',p:'1 bite for the courier',i:'M6 4h12v16H6zM6 9h12M6 14h12M12 4v16'},
+{id:'date',n:'Dinner date',d:'Table booked, doors opened, bill handled',p:'1 dance in the kitchen after',i:'M8 3v8M5 3v5a3 3 0 0 0 6 0V3M8 11v10M17 3c-2 2-2 6 0 8v10'},
+{id:'pt',n:'Personal training',d:'Resistance bands, sweat, encouragement',p:'10 Nat reps per session',i:'M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10'},
+{id:'sauna',n:'Sauna date',d:'Heat, cold plunge, good chat',p:'1 brave face in the plunge',i:'M5 20h14M7 20V10h10v10M9 7c0-1 1-1 1-2s-1-1-1-2M13 7c0-1 1-1 1-2s-1-1-1-2'},
+{id:'bfast',n:'Breakfast in bed',d:'Eggs, toast, coffee, no crumbs promised',p:'A lazy morning together',i:'M3 14h18M5 14v4M19 14v4M7 14c0-3 2-5 5-5s5 2 5 5M12 6v3'},
+{id:'movie',n:'Movie night',d:'Your pick, popcorn, couch reserved',p:'Shared blanket rights',i:'M4 6h16v12H4zM4 10h16M8 6l2 4M13 6l2 4'},
+{id:'flowers',n:'Flower delivery',d:'From a certain Nathan Reps',p:'1 smile when they arrive',i:'M12 21v-8M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 13c-2 3-5 3-6 2M12 17c2-2 4-2 5-1'},
+{id:'errand',n:'Errand runner',d:'Groceries, pickups, the boring stuff',p:'1 thank-you kiss',i:'M5 7h14l-1.5 9h-11zM9 7V5h6v2M9 20a1 1 0 1 0 0 .1M16 20a1 1 0 1 0 0 .1'},
+{id:'hug',n:'Emergency hug',d:'Rough day? Dispatched immediately',p:'Always on the house',i:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'},
+{id:'late',n:'Late night services',d:'After hours, by appointment only',p:'Settled on the night',i:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'},
+{id:'personal',n:'Personal services',d:'Details available on request',p:'Price negotiable',i:'M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z'}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+$('grid').innerHTML=S.map(s=>`<button type="button" class="svc" data-id="${s.id}" aria-pressed="false">${ico(s.i)}<div><b>${s.n}</b><span>${s.d}</span><em>${s.p}</em></div></button>`).join('');
+$('svc').innerHTML='<option value="">Choose a service</option>'+S.map(s=>`<option value="${s.id}">${s.n}</option>`).join('');
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('day').min=today;if(!$('day').value)$('day').value=today;
+function pick(id){
+document.querySelectorAll('.svc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+$('svc').value=id;const s=S.find(x=>x.id===id);
+$('chosen').innerHTML=s?`You picked <strong>${s.n}</strong>. Price: ${s.p}.`:'Choose a service here, or tap one on the menu below.';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.svc');if(!b)return;pick(b.dataset.id);$('book').scrollIntoView({behavior:'smooth',block:'start'})});
+$('svc').addEventListener('change',e=>pick(e.target.value));
+const nice=(d,t)=>{const [y,m,dd]=d.split('-').map(Number);const dt=new Date(y,m-1,dd);return dt.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})+' at '+t};
+let db=null,rows=[];
+function draw(){
+const l=$('list');
+if(!rows.length){l.innerHTML='<p class="empty">No bookings yet. Your concierge is waiting by the phone.</p>';return}
+l.innerHTML=rows.map(r=>{const s=S.find(x=>x.id===r.svc);return `<div class="bk${r.done?' done':''}"><div><b>${esc(s?s.n:r.svc)}</b><span>${esc(nice(r.day,r.tm))}${r.note?' · '+esc(r.note):''}</span></div>${db?`<button type="button" data-k="${esc(r.k)}">Done</button>`:''}</div>`}).join('');
+}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-k]');if(!b||!db)return;const r=rows.find(x=>x.k===b.dataset.k);if(!r)return;try{await db.doc('bookings/'+r.k).delete()}catch(err){}});
+let local=[];
+$('form').addEventListener('submit',async e=>{
+e.preventDefault();
+const svc=$('svc').value;if(!svc){$('svc').focus();return}
+const s=S.find(x=>x.id===svc);
+const b={svc,day:$('day').value,tm:$('tm').value,note:$('note').value.trim().slice(0,300),done:false,at:Date.now()};
+const text=`Booking request for Nat Reps Concierge Service\n${s.n}\n${nice(b.day,b.tm)}${b.note?'\nNotes: '+b.note:''}\nPayment: ${s.p}`;
+$('dtext').textContent=text;
+let saved=false;
+if(db){try{const k='b'+b.at+Math.random().toString(36).slice(2,6);await db.doc('bookings/'+k).set(b);saved=true}catch(err){}}
+if(!saved){local.unshift({...b,k:'l'+b.at});rows=[...local];draw()}
+$('sms').href='sms:?&body='+encodeURIComponent(text);
+$('dmsg').textContent=saved?'Your concierge has been notified and is already smiling. Copy it to text him too, if you like.':'Tap Text it to Marty to send your booking. He will confirm faster than you can say Nat reps.';
+$('dlg').classList.add('on');$('copy').focus();
+$('note').value='';
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('dtext').textContent);$('copy').textContent='Copied'}catch(err){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy',2000)});
+$('close').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
