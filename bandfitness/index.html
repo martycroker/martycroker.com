@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Band Fitness App</title>
+<meta name="claude:search" content="A resistance band training app with an exercise library grouped by muscle, looping rep demos, video demos, coaching cues, guided 15-minute follow-along workouts with set counters and rest timers, a workout builder and a simple training log. It looks like a dark, bold fitness app with red accents, like a gym timer.">
+<meta name="theme-color" content="#111113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Band Fitness">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: coach in your pocket — direct, energetic, no fluff
+   IDEA: a gym interval timer / training card from the book
+   PICTURE: the live workout player — big set counter, big rest ring
+   COLOUR and TYPE: ink black + Band Fitness red, Inter 900 for numbers
+   LAYOUT: app shell — header, tabs, cards; player takes the full screen */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#111113);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#111113,#f4f4f5);--mute:light-dark(#5d5d66,#a1a1aa);--line:light-dark(#e4e4e7,#2c2c32);--red:#d62828;--redsoft:light-dark(#fde8e8,#3a1517)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#111113;color:#fff;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;max-width:900px;margin:auto}
+.top img{width:34px;height:34px;border-radius:9px}
+.top b{font-weight:900;font-size:19px;letter-spacing:-.01em}
+.top span{margin-left:auto;font-size:13px;color:#a1a1aa}
+nav{display:flex;gap:4px;max-width:900px;margin:10px auto 0}
+nav a{flex:1;text-align:center;padding:11px 4px 13px;text-decoration:none;font-weight:600;font-size:15px;color:#a1a1aa;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:#fff;border-color:var(--red)}
+main{max-width:900px;margin:auto;padding:18px max(4vw,16px) 90px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:4px 0 6px;font-weight:900;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.chip{min-height:40px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--redsoft);color:var(--red)}
+.hide{display:none!important}
+</style>
+<header>
+  <div class="top"><img src="icon.png" alt=""><b>Band Fitness</b><span>by Marty Croker</span></div>
+  <nav><a href="#workouts" data-v="workouts">Workouts</a><a href="#library" data-v="library">Exercises</a><a href="#log" data-v="log">My log</a><a href="#me" data-v="me">Me</a></nav>
+</header>
+
+<main>
+<style>
+.hero{background:#111113;color:#fff;border-radius:20px;padding:22px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:18px;overflow:hidden;position:relative}
+.hero h1{color:#fff;margin:0}
+.hero p{color:#c4c4cc;margin:6px 0 14px}
+.ring{width:120px;height:120px}
+.wk{display:grid;gap:12px}
+.wkc{padding:16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.wkc h3{margin:0;font-size:18px;font-weight:800}
+.wkc ol{margin:4px 0 0;padding-left:20px;color:var(--mute);font-size:14px;grid-column:1/-1}
+.wkc .meta{font-size:13px;color:var(--mute)}
+.wkc .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.build{padding:16px;margin-top:18px}
+.build h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:520px){.ring{display:none}.hero{grid-template-columns:1fr}}
+</style>
+<section id="v-workouts">
+  <div class="hero">
+    <div><h1>Press play. Train anywhere.</h1><p>15-minute follow-along band workouts. 3 sets of 10, video demos, rest timer built in.</p><a class="btn" href="#workouts" id="quickstart">Start Push Day</a></div>
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#2c2c32" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#d62828" stroke-width="12" stroke-linecap="round" stroke-dasharray="230 314" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="900" font-family="Inter,sans-serif">15</text><text x="60" y="88" text-anchor="middle" fill="#a1a1aa" font-size="11" font-family="Inter,sans-serif">MIN</text></svg>
+  </div>
+  <div class="wk" id="wklist"></div>
+  <div class="card build">
+    <h3>Build your own</h3>
+    <div class="lead" style="margin:0">Pick muscles and time. We'll choose the exercises.</div>
+    <div class="row" id="bgroups"></div>
+    <div class="row" id="btime"></div>
+    <button class="btn" id="bgo">Build workout</button>
+  </div>
+</section>
+
+<style>
+#search{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.exl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.exc{padding:14px;text-align:left;display:grid;gap:4px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.exc b{font-size:16px;font-weight:800}
+.exc small{color:var(--mute)}
+.gh{font-size:13px;font-weight:800;color:var(--mute);margin:18px 0 8px;grid-column:1/-1}
+</style>
+<section id="v-library" class="hide">
+  <h1>Exercise library</h1>
+  <p class="lead">Every exercise from the Resistance Band Training Guide, with cues and video.</p>
+  <input id="search" type="search" placeholder="Search exercises" aria-label="Search exercises">
+  <div class="chips" id="gchips"></div>
+  <div class="exl" id="exlist"></div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{padding:14px;text-align:center}
+.stat b{display:block;font-size:clamp(26px,7vw,36px);font-weight:900;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.week{display:flex;gap:6px;margin:0 0 18px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--mute)}
+.week i{display:block;height:36px;border-radius:9px;background:var(--line);margin-bottom:4px}
+.week i.on{background:var(--red)}
+.logl{display:grid;gap:8px}
+.logi{padding:12px 14px;display:flex;justify-content:space-between;gap:10px}
+.logi small{color:var(--mute);white-space:nowrap}
+.lr{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px}
+.del{min-height:36px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:transparent;font-size:13px;font-weight:600;color:var(--mute)}
+.del.arm{background:var(--red);border-color:var(--red);color:#fff}
+.kcw{margin:-6px 0 16px;padding:12px}
+.kc{font-size:20px;font-weight:800;color:#fff}
+.lex{list-style:none;padding:0;margin:6px 0 0;font-size:14px;display:grid;gap:2px}
+.bdg{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--redsoft);color:var(--red);margin-left:4px}
+</style>
+<section id="v-log" class="hide">
+  <h1>My log</h1>
+  <p class="lead">Never miss twice. Saved on this phone only.</p>
+  <div class="stats"><div class="card stat"><b id="sWeek">0</b><span>this week</span></div><div class="card stat"><b id="sStreak">0</b><span>week streak</span></div><div class="card stat"><b id="sTotal">0</b><span>total</span></div></div>
+  <div class="card stat kcw"><b id="sKcal">–</b><span id="sKcalL">kcal this week</span></div>
+  <div class="week" id="weekgrid"></div>
+  <div class="logl" id="loglist"></div>
+</section>
+
+<style>
+.form{padding:16px;display:grid;gap:14px}
+.fld{display:grid;gap:6px}
+.fld label{font-weight:700;font-size:14px}
+.fld input,.fld select{min-height:48px;font:16px Inter,sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13px;color:var(--mute);margin:0}
+#bmr{padding:14px 16px;margin-top:12px}
+</style>
+<section id="v-me" class="hide">
+  <h1>Me</h1>
+  <p class="lead">Used to estimate calories burned. Saved on this phone only.</p>
+  <form class="card form" id="meForm" autocomplete="off">
+    <div class="two">
+      <div class="fld"><label for="pfW">Weight (kg)</label><input id="pfW" type="number" inputmode="decimal" min="30" max="300" step="0.1" placeholder="e.g. 82"></div>
+      <div class="fld"><label for="pfH">Height (cm)</label><input id="pfH" type="number" inputmode="numeric" min="120" max="230" placeholder="e.g. 178"></div>
+    </div>
+    <div class="two">
+      <div class="fld"><label for="pfA">Age</label><input id="pfA" type="number" inputmode="numeric" min="13" max="100" placeholder="e.g. 47"></div>
+      <div class="fld"><label for="pfS">Sex</label><select id="pfS"><option value="">Prefer not to say</option><option value="m">Male</option><option value="f">Female</option></select></div>
+    </div>
+    <button class="btn" type="submit" id="pfSave">Save</button>
+    <p class="note">Weight is enough for a calorie estimate. Adding height, age and sex makes it more accurate.</p>
+  </form>
+  <div class="card" id="bmr"></div>
+</section>
+
+<style>
+.foot{margin-top:28px;padding:18px;display:grid;gap:10px}
+.foot b{font-size:17px}
+.foot .row{margin:0}
+</style>
+<div class="card foot">
+  <b>Want the full guide?</b>
+  <span class="lead" style="margin:0">Every exercise with set-up, cues, pitfalls and progressions is in the book. New videos every week on YouTube.</span>
+  <div class="row"><a class="btn" href="https://amzn.asia/d/0b2JyKup" target="_blank" rel="noopener">Get the book</a><a class="btn ghost" href="https://youtube.com/@bandfitness" target="_blank" rel="noopener">YouTube channel</a></div>
+  <small class="lead" style="margin:0" id="a2hs">Tip: on iPhone tap Share, then "Add to Home Screen" to keep this app on your phone.</small>
+</div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(5vw,18px) 28px}
+.sheet h2{font-size:26px;font-weight:900;line-height:1.1;margin:8px 0 6px}
+.sheet h4{margin:18px 0 6px;font-size:14px;color:var(--mute)}
+.sheet ul{margin:0;padding-left:20px}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:14px;background:#000;margin:12px 0 4px}
+.close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font-size:20px}
+</style>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div id="shBody"></div></div>
+
+<style>
+#player{position:fixed;inset:0;z-index:30;background:#111113;color:#fff;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(5vw,18px) max(18px,env(safe-area-inset-bottom))}
+.ptop{display:flex;align-items:center;gap:10px;font-size:14px;color:#a1a1aa}
+.ptop button{margin-left:auto;background:#2c2c32;border:0;border-radius:10px;min-height:40px;padding:0 14px;color:#fff;font-weight:600}
+.bar{height:6px;background:#2c2c32;border-radius:9px;margin:12px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.pmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;overflow:auto;max-width:560px;margin:auto;width:100%}
+.plab{font-size:14px;font-weight:700;color:var(--red)}
+.pname{font-size:clamp(28px,8vw,44px);font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+.preps{font-size:clamp(56px,16vw,96px);font-weight:900;line-height:1}
+.preps small{display:block;font-size:16px;font-weight:600;color:#a1a1aa}
+.pcues{list-style:none;padding:0;margin:4px 0;color:#d4d4d8;display:grid;gap:4px}
+.pbtns{display:grid;gap:10px;width:100%;max-width:560px;margin:0 auto}
+.pbtns .btn{min-height:58px;font-size:18px}
+.pbtns .ghost{color:#fff;border-color:#3f3f46}
+.bpick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.bpick span{font-size:13px;color:#a1a1aa;margin-right:2px}
+.bpick button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid #3f3f46;background:transparent;color:#fff;font-weight:700;font-size:14px}
+.bpick button[aria-pressed=true]{background:#d62828;border-color:#d62828}
+.pclip{width:100%;max-width:480px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#000;display:block}
+.pclip.sm{max-width:300px}
+.exc:has(.thumb){grid-template-columns:104px 1fr;column-gap:12px;align-items:center}
+.exc .thumb{grid-row:1/4;width:104px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+.tring{width:min(44vw,180px);height:min(44vw,180px)}
+</style>
+<div id="player" class="hide" role="dialog" aria-modal="true" aria-label="Workout player"></div>
+
+<script>
+const DATA={"ex": [{"id": "push-up", "name": "Push-Up", "group": "Chest", "v": "pUgfMfN24DI", "tag": "Compound • Strength • Full-Chest Activation", "desc": "A foundational pressing movement that builds chest, shoulders, and triceps using only your bodyweight.", "equip": ["Light band"], "cues": ["Keep elbows at ~45°", "Brace your core", "Lower with control", "Press through full range"], "pit": ["Letting hips sag or rise."], "mod": ["Kneeling push-ups", "Hands elevated", "Reduce range of motion"], "prog": ["Shorten the band for more tension", "Slow tempo (3-second descent)", "Pause at the bottom"], "clip": "push_up"}, {"id": "close-grip-push-up", "name": "Close Grip Push-Up", "group": "Chest", "v": "6ngVO6E2Rzo", "tag": "Compound • Strength • Triceps-Focused", "desc": "A narrow-hand variation that increases tricep activation and upper-chest engagement.", "equip": ["Medium Band"], "cues": ["Keep elbows close", "Maintain wrist alignment", "Control the descent"], "pit": ["Flaring elbows outward."], "mod": ["Kneeling variation", "Hands elevated"], "prog": ["Shorten the band", "Slow eccentric"], "clip": "close_grip_push_up"}, {"id": "standing-horizontal-press", "name": "Standing Horizontal Press", "group": "Chest", "v": "ziomiaFJZSU", "tag": "Compound • Strength • Mid-Chest Focus", "desc": "A band-based chest press that mimics a cable machine, offering smooth tension and joint-friendly control.", "equip": ["Medium band", "Anchor behind at chest height (option)"], "cues": ["Keep shoulders down", "Press straight forward", "Maintain core stability"], "pit": ["Leaning forward excessively."], "mod": ["Use a lighter band", "Shorter range"], "prog": ["Step forward to increase tension (anchor)", "Slow the return"], "clip": "standing_horizontal_press"}, {"id": "decline-chest-press", "name": "Decline Chest Press", "group": "Chest", "v": "zBSWKo0bc3E", "tag": "Compound • Strength • Lower-Chest Focus", "desc": "Press downward to emphasise the lower chest and front deltoids.", "equip": ["Medium band", "Anchor behind at shoulder height (optional)"], "cues": ["Press slightly downward", "Keep shoulders relaxed", "Control the return"], "pit": ["Shrugging during the press"], "mod": ["Use a lighter band", "Shorter range"], "prog": ["Increase decline angle", "Slow the tempo"], "clip": "decline_chest_press"}, {"id": "kneeling-incline-press", "name": "Kneeling Incline Press", "group": "Chest", "v": "91ZHOknEALk", "tag": "Compound • Strength • Upper-Chest Focus", "desc": "Targets the upper chest by pressing upward from a kneeling position.", "equip": ["Medium band", "Anchor behind at ground height"], "cues": ["Drive hands upward", "Keep ribs down", "Maintain stable kneeling base"], "pit": ["Overarching the lower back."], "mod": ["Use a lighter band", "Reduce incline angle"], "prog": ["Increase incline", "Add pause at top"], "clip": "kneeling_incline_press"}, {"id": "cross-body-press", "name": "Cross Body Press", "group": "Chest", "v": "AXjujjdC62U", "tag": "Compound • Strength • Diagonal Pattern", "desc": "A diagonal press that trains the chest through rotational and functional angles.", "equip": ["Medium band", "Anchor to one side at chest height"], "cues": ["Press across the body", "Keep hips square", "Control rotation"], "pit": ["Over-rotating the torso."], "mod": ["Use a lighter band", "Reduce angle"], "prog": ["Increase diagonal path", "Slow the return"], "clip": "cross_body_press"}, {"id": "incline-low-narrow-fly", "name": "Incline Low & Narrow Fly", "group": "Chest", "v": "tAaBmLKBB4U", "tag": "Isolation • Hypertrophy • Upper-Chest Focus", "desc": "A controlled fly variation that targets the upper chest with narrow hand positioning.", "equip": ["Medium Band", "Anchor centred at ground height"], "cues": ["Soft bend in elbows", "Sweep hands upward", "Keep tension throughout"], "pit": ["Turning it into a press."], "mod": ["Use a lighter band", "Smaller range"], "prog": ["Increase incline", "Add pause at peak contraction"], "clip": "incline_low_narrow_fly"}, {"id": "kneeling-incline-fly", "name": "Kneeling Incline Fly", "group": "Chest", "v": "y1ybZQ6VZ9w", "tag": "Isolation • Hypertrophy", "desc": "A kneeling fly variation that emphasises upper-chest stretch and contraction.", "equip": ["Medium band", "Anchor behind at ground height"], "cues": ["Open arms wide", "Keep elbows soft", "Maintain kneeling stability"], "pit": ["Overstretching the band."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Increase incline", "Slow eccentric"], "clip": "kneeling_incline_fly"}, {"id": "standing-horizontal-fly", "name": "Standing Horizontal Fly", "group": "Chest", "v": "s91cG5hRluM", "tag": "Isolation • Hypertrophy • Mid-Chest Focus", "desc": "A classic fly pattern performed with smooth band tension.", "equip": ["Medium band", "Anchor behind at chest height"], "cues": ["Hug-like motion", "Keep shoulders down", "Maintain slight elbow bend"], "pit": ["Pulling with arms instead of chest."], "mod": ["Use a lighter band", "Shorter range"], "prog": ["Step forward for more tension", "Add pause at peak"], "clip": "standing_horizontal_fly"}, {"id": "svend-press", "name": "Svend Press", "group": "Chest", "v": "Fm5_RQIdwhc", "tag": "Isolation • Hypertrophy • Inner-Chest Focus", "desc": "A squeeze-based movement that emphasises inner-chest activation.", "equip": ["Medium band", "Anchor behind at chest height"], "cues": ["Keep hands close", "Squeeze through the centre", "Maintain constant tension"], "pit": ["Letting elbows flare too wide."], "mod": ["Use a lighter band", "Shorter range"], "prog": ["Add pause", "Slow eccentric"], "clip": "svend_press"}, {"id": "shoulder-press", "name": "Shoulder Press", "group": "Shoulders", "v": "0nPo6ah4IoY", "tag": "Compound • Strength • Full-Deltoid Activation", "desc": "A vertical pressing movement that strengthens the front and middle deltoids while improving overhead stability.", "equip": ["Medium Band", "Anchor to one side at ground height"], "cues": ["Keep ribs down", "Press straight upward", "Maintain neutral wrists", "Control the return"], "pit": ["Overarching the lower back during the press."], "mod": ["Use a lighter band", "Reduce range of motion"], "prog": ["Step forward to increase tension", "Slow the eccentric", "Add a pause overhead"], "clip": "shoulder_press"}, {"id": "arnold-press", "name": "Arnold Press", "group": "Shoulders", "v": "NHqLCRR_8Fw", "tag": "Compound • Strength • Full-Shoulder Activation", "desc": "A rotational press variation that targets all three heads of the deltoid.", "equip": ["Medium Band", "Anchor to one side at ground height"], "cues": ["Rotate smoothly", "Keep elbows slightly forward", "Maintain shoulder control"], "pit": ["Rushing the rotation phase."], "mod": ["Use a lighter band", "Reduce rotation range"], "prog": ["Slow tempo", "Add pause at the rotated position"], "clip": "arnold_press"}, {"id": "front-raise", "name": "Front Raise", "group": "Shoulders", "v": "d8b3zyCVJhg", "tag": "Isolation • Hypertrophy • Front-Delt Focus", "desc": "A controlled raise that targets the front deltoids and improves shoulder stability.", "equip": ["Light Band", "Anchor centred at ground height"], "cues": ["Lift with the shoulder, not the wrist", "Keep shoulders down", "Maintain soft elbow bend"], "pit": ["Swinging the band using momentum."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Slow the lift", "Add pause at shoulder height"], "clip": "front_raise"}, {"id": "lateral-raise", "name": "Lateral Raise", "group": "Shoulders", "v": "9TFJFUVxG4M", "tag": "Isolation • Hypertrophy • Side-Delt Focus", "desc": "A classic side-delt movement that builds width and shoulder definition.", "equip": ["Light Band", "Anchor to one side at ground height"], "cues": ["Lead with elbows", "Keep shoulders relaxed", "Raise to just below shoulder height"], "pit": ["Shrugging during the lift."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Slow eccentric", "Add pause at top"], "clip": "lateral_raise"}, {"id": "face-pull", "name": "Face Pull", "group": "Shoulders", "v": "1Jh4_YLjXHc", "tag": "Isolation • Stability • Rear-Delt & Upper-Back Focus", "desc": "A powerful movement for posture, rear-delts, and shoulder health.", "equip": ["Light Band", "Anchor in front at face height"], "cues": ["Pull toward forehead", "Keep elbows high", "Squeeze shoulder blades"], "pit": ["Letting elbows drop too low."], "mod": ["Use a lighter band", "Shorter range"], "prog": ["Step back to increase tension", "Add pause at peak contraction"], "clip": "face_pull"}, {"id": "external-rotation", "name": "External Rotation", "group": "Shoulders", "v": "EB36yh9Br8g", "tag": "Isolation • Stability • Rotator-Cuff Focus", "desc": "A key movement for shoulder health, stability, and injury prevention.", "equip": ["Light Band"], "cues": ["Keep elbow pinned to side", "Rotate forearm outward", "Maintain slow, controlled motion"], "pit": ["Letting elbow drift away from the body."], "mod": ["Use a lighter band", "Reduce rotation range"], "prog": ["Slow tempo", "Add pause at end range"], "clip": "external_rotation"}, {"id": "shrugs", "name": "Shrugs", "group": "Shoulders", "v": "UCcvvKqtrRM", "tag": "Isolation • Strength • Upper-Trap Focus", "desc": "A simple, controlled movement that strengthens the upper trapezius and supports shoulder stability.", "equip": ["Medium Band", "Anchor centred at ground height"], "cues": ["Lift shoulders straight upward", "Keep arms relaxed", "Pause brie fly at the top", "Maintain a tall posture"], "pit": ["Rolling the shoulders instead of lifting vertically."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Step forward to increase tension", "Slow the tempo", "Add a longer pause at the top"], "clip": "shrugs"}, {"id": "overhead-delt-pull", "name": "Overhead Delt Pull", "group": "Shoulders", "v": "bvKYP__om7E", "tag": "Isolation • Hypertrophy • Rear-Delt Focus", "desc": "A vertical pull that targets the rear deltoids and upper-back stabilisers.", "equip": ["Light Band"], "cues": ["Pull elbows wide", "Keep shoulders down", "Control the upward return"], "pit": ["Pulling with arms instead of shoulders."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Step back for more tension", "Add pause at bottom"], "clip": "overhead_delt_pull"}, {"id": "single-arm-seated-y-pull", "name": "Single-Arm Seated Y Pull", "group": "Shoulders", "v": "r3xX5c0D0XQ", "tag": "Isolation • Stability • Upper-Back & Rear-Delt Focus", "desc": "A diagonal pull that strengthens the upper back and improves shoulder stability.", "equip": ["Light Band", "Anchor out front at ground height"], "cues": ["Pull along a Y-shaped path", "Keep torso tall", "Control rotation"], "pit": ["Over-rotating the torso."], "mod": ["Use a lighter band", "Reduce diagonal angle"], "prog": ["Slow tempo", "Add pause at end range"], "clip": "single_arm_seated_y_pull"}, {"id": "lawn-mower", "name": "Lawn Mower", "group": "Shoulders", "v": "PTMSYXkCqPs", "tag": "Functional • Strength • Back & Shoulder Integration", "desc": "A rotational pull that trains the rear-delts, lats, and core together.", "equip": ["Light Band", "Anchor out front at ground height"], "cues": ["Rotate through torso", "Keep shoulder down", "Pull elbow back"], "pit": ["Over-twisting the spine."], "mod": ["Use a lighter band", "Reduce rotation"], "prog": ["Step back to increase tension", "Slow the return"], "clip": "lawn_mower"}, {"id": "overhead-tricep-extension", "name": "Overhead Tricep Extension", "group": "Triceps", "v": "_dOt4QRElHA", "tag": "Isolation • Strength • Long-Head Focus", "desc": "A vertical extension that targets the long head of the triceps for full arm development.", "equip": ["Medium Band", "Anchor centred at ground height"], "cues": ["Keep elbows close", "Extend fully overhead", "Control the downward return"], "pit": ["Letting elbows flare outward."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Step forward to increase tension", "Slow the eccentric", "Add pause at full extension"], "clip": "overhead_tricep_extension"}, {"id": "standing-single-arm-skull-crusher", "name": "Standing Single-Arm Skull Crusher", "group": "Triceps", "v": "wfWdPXkcOlY", "tag": "Isolation • Strength • Long-Head Focus", "desc": "A standing variation of the skull crusher that targets the long head of the triceps with controlled band tension.", "equip": ["Light Band", "Anchor behind at shoulder height"], "cues": ["Keep elbow pointed forward", "Maintain a fixed upper arm", "Extend the forearm smoothly", "Control the return to avoid snapping"], "pit": ["Letting the elbow drift backward or downward during the movement."], "mod": ["Use a lighter band", "Reduce range of motion"], "prog": ["Slow the eccentric", "Add a pause at full extension"], "clip": "standing_single_arm_skull_crusher"}, {"id": "single-arm-kickback", "name": "Single-Arm Kickback", "group": "Triceps", "v": "w6-ZiaeSzi8", "tag": "Isolation • Hypertrophy • Unilateral Control", "desc": "A single-arm version that improves symmetry and isolates each tricep.", "equip": ["Light Band", "Anchor out front at ground height"], "cues": ["Keep elbow xed", "Extend smoothly", "Control the return"], "pit": ["Swinging the arm instead of extending."], "mod": ["Use a lighter band", "Reduce range"], "prog": ["Slow tempo", "Add pause at end range"], "clip": "single_arm_kickback"}, {"id": "crossbody-tricep-press", "name": "Crossbody Tricep Press", "group": "Triceps", "v": "gk1coa02cw4", "tag": "Compound • Strength • Diagonal Tricep Activation", "desc": "A diagonal pressing pattern that trains the triceps through a functional, rotational angle.", "equip": ["Light band"], "cues": ["Press across the body", "Keep hips square", "Control rotation"], "pit": ["Over-rotating the torso."], "mod": ["Use a lighter band", "Reduce diagonal angle"], "prog": ["Increase diagonal path", "Slow the return"], "clip": "crossbody_tricep_press"}, {"id": "lying-jm-press", "name": "Lying JM Press", "group": "Triceps", "v": "jzu1UCdj61E", "tag": "Compound • Strength • Triceps-Dominant Pressing", "desc": "A hybrid between a close-grip press and a skull crusher that heavily loads the triceps while still involving the chest.", "equip": ["Medium band", "Anchor behind at shoulder height"], "cues": ["Keep elbows slightly forward", "Lower toward the chin or upper chest", "Press back up with triceps control", "Maintain a stable torso"], "pit": ["Letting elbows flare wide or bouncing at the bottom."], "mod": ["Use a lighter band", "Shorten the range"], "prog": ["Slow the tempo", "Add a brief pause at the bottom"], "clip": "lying_jm_press"}, {"id": "good-mornings", "name": "Good Mornings", "group": "Legs", "v": "_i4QH6IkreI", "tag": "Compound • Strength • Lower-Back & Hamstrings", "desc": "A controlled hinge movement that strengthens the posterior chain.", "equip": ["Medium Band", "Anchor centred at ground height"], "cues": ["Maintain soft knees", "Push hips back", "Keep spine long"], "pit": ["Rounding the back or bending knees too much."], "mod": ["Use a lighter band", "Reduce hinge depth"], "prog": ["Slow tempo", "Add pause at bottom"]}, {"id": "standing-row", "name": "Standing Row", "group": "Back", "v": "", "tag": "Compound • Strength • Mid-Back Focus", "desc": "A foundational pulling movement that strengthens the lats, rhomboids, and rear delts.", "equip": ["Medium band", "Anchor centred at ground height"], "cues": ["Pull elbows straight back", "Keep shoulders down", "Squeeze shoulder blades"], "pit": ["Leaning backward instead of pulling."], "mod": ["Use a lighter band", "Shorten range"], "prog": ["Step back to increase tension", "Slow the return"], "clip": "standing_row"}], "wk": [{"id": "chest-1", "name": "Chest Workout 1", "v": "ftm2izZueGU", "rest": 15, "ex": [["Push-Up", "Light"], ["Standing Horizontal Press", "Medium"], ["Kneeling Incline Press", "Medium"], ["Standing Horizontal Fly", "Medium"], ["Svend Press", "Medium"]]}, {"id": "chest-2", "name": "Chest Workout 2", "v": "6FmAmKaVAeo", "rest": 15, "ex": [["Close Grip Push-Up", "Medium"], ["Decline Chest Press", "Medium"], ["Incline Low & Narrow Fly", "Medium"], ["Cross Body Press", "Medium"], ["Kneeling Incline Fly", "Medium"]]}, {"id": "shoulders-1", "name": "Shoulder Workout 1", "v": "9cSEFv0qxgg", "rest": 15, "ex": [["Shoulder Press", "Medium"], ["Arnold Press", "Medium"], ["Front Raise", "Light"], ["Lateral Raise", "Light"], ["Face Pull", "Light"]]}, {"id": "shoulders-2", "name": "Shoulder Workout 2", "v": "A92UGMt9vZU", "rest": 20, "ex": [["External Rotation", "Light"], ["Shrugs", "Medium"], ["Overhead Delt Pull", "Light"], ["Single-Arm Seated Y Pull", "Light"], ["Lawn Mower", "Light"]]}, {"id": "push-1", "name": "Push Day 1", "v": "LGzhEgXrIgI", "rest": 15, "ex": [["Standing Horizontal Press", "Medium"], ["Kneeling Incline Press", "Medium"], ["Standing Horizontal Fly", "Medium"], ["Shoulder Press", "Medium"], ["Lateral Raise", "Light"]]}]};
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EX=DATA.ex, byName=Object.fromEntries(EX.map(e=>[e.name,e])), GROUPS=[...new Set(EX.map(e=>e.group))];
+const canEmbed=/martycroker\.com$/.test(location.hostname);
+const ytLink=v=>'https://youtu.be/'+v;
+const clip=(e,cls)=>e&&e.clip?`<video class="${cls}" src="reps/${e.clip}.mp4" poster="reps/${e.clip}.jpg" autoplay loop muted playsinline disablepictureinpicture aria-label="${esc(e.name)} demo"></video>`:'';
+const BANDS=['Light','Medium','Heavy','X-Heavy'];
+const lastUse=n=>{for(const l of store.get('bf_log',[]))for(const x of (l.ex||[]))if(x.n===n&&x.b)return {b:x.b,d:l.d};const b=store.get('bf_bands',{})[n];return b?{b,d:0}:null};
+const defBand=e=>{const s=(e.equip||[]).find(x=>/band/i.test(x)&&!/anchor/i.test(x));const m=s&&BANDS.find(b=>new RegExp('^'+b,'i').test(s.trim()));return m||'Light'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* views */
+function show(){const v=['workouts','library','log','me'].includes(location.hash.slice(1))?location.hash.slice(1):'workouts';
+  for(const s of ['workouts','library','log','me'])$('#v-'+s).classList.toggle('hide',s!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  if(v==='log')renderLog();if(v==='me')renderMe();}
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+
+/* workouts */
+$('#wklist').innerHTML=DATA.wk.map(w=>`<div class="card wkc"><h3>${esc(w.name)}</h3><span class="tag">~15 min</span>
+<div class="meta">${w.ex.length} exercises · 3 × 10 · ${w.rest}s rest</div>
+<ol>${w.ex.map(([n,b])=>`<li>${esc(n)} <small>(${esc(b)})</small></li>`).join('')}</ol>
+<div class="acts"><button class="btn" data-start="${esc(w.id)}">Start</button><a class="btn ghost" href="${ytLink(w.v)}" target="_blank" rel="noopener">▶ Follow on YouTube</a></div></div>`).join('');
+$('#wklist').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b){const w=DATA.wk.find(x=>x.id===b.dataset.start);startPlan(w.name,w.ex,w.rest)}});
+$('#quickstart').addEventListener('click',e=>{e.preventDefault();const w=DATA.wk.find(x=>x.id==='push-1');startPlan(w.name,w.ex,w.rest)});
+
+/* builder */
+let bSel=new Set(['Chest','Shoulders']),bTime=15;
+function drawBuilder(){
+  $('#bgroups').innerHTML=GROUPS.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${bSel.has(g)}">${esc(g)}</button>`).join('');
+  $('#btime').innerHTML=[10,15,20].map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t===bTime}">${t} min</button>`).join('');}
+$('#bgroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;bSel.has(g)?bSel.delete(g):bSel.add(g);if(!bSel.size)bSel.add(g);drawBuilder()});
+$('#btime').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){bTime=+b.dataset.t;drawBuilder()}});
+$('#bgo').addEventListener('click',()=>{
+  const n={10:3,15:5,20:6}[bTime],pool=EX.filter(e=>bSel.has(e.group)).sort(()=>Math.random()-.5);
+  const pick=pool.slice(0,Math.min(n,pool.length)).map(e=>[e.name,defBand(e)]);
+  startPlan('My '+bTime+'-min workout',pick,15)});
+drawBuilder();
+
+/* library */
+let gFilter='All';
+$('#gchips').innerHTML=['All',...GROUPS].map(g=>`<button class="chip" data-f="${esc(g)}" aria-pressed="${g===gFilter}">${esc(g)}</button>`).join('');
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;gFilter=b.dataset.f;document.querySelectorAll('#gchips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===gFilter));drawLib()});
+$('#search').addEventListener('input',drawLib);
+function drawLib(){const q=$('#search').value.trim().toLowerCase();let html='';
+  for(const g of GROUPS){if(gFilter!=='All'&&g!==gFilter)continue;
+    const list=EX.filter(e=>e.group===g&&(!q||e.name.toLowerCase().includes(q)||e.tag.toLowerCase().includes(q)));
+    if(!list.length)continue;
+    html+=`<div class="gh">${esc(g)} · ${list.length}</div>`+list.map(e=>`<button class="exc" data-ex="${esc(e.name)}">${e.clip?`<img class="thumb" src="reps/${e.clip}.jpg" alt="" loading="lazy">`:''}<b>${esc(e.name)}</b><small>${esc(e.tag)}</small><small>${e.v?'▶ Video':'Video coming soon'} · ${esc(e.equip[0]||'')}</small></button>`).join('');}
+  $('#exlist').innerHTML=html||'<p class="lead">No exercises match that search.</p>';}
+$('#exlist').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)openEx(b.dataset.ex)});
+drawLib();
+
+function openEx(name){const e=byName[name];if(!e)return;
+  const li=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const video=!e.v?'<p class="lead">Video coming soon.</p>':canEmbed?`<iframe class="vid" src="https://www.youtube-nocookie.com/embed/${esc(e.v)}?rel=0" title="${esc(e.name)} video" allow="encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe>`:`<a class="btn" style="width:100%;margin:12px 0 4px" href="${ytLink(e.v)}" target="_blank" rel="noopener">▶ Watch video</a>`;
+  $('#shBody').innerHTML=`<button class="close" id="shX" aria-label="Close">✕</button><span class="tag">${esc(e.group)}</span><h2 id="shT">${esc(e.name)}</h2>
+  <div class="lead" style="margin:0">${esc(e.tag)}</div>${clip(e,'vid')}<p>${esc(e.desc)}</p>${video}
+  ${(u=>u?`<h4>Your band</h4><p style="margin:0">Last used: <b>${esc(u.b)}</b>${u.d?` on ${new Date(u.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}`:''}</p>`:'')(lastUse(e.name))}<h4>Equipment</h4>${li(e.equip)}<h4>Cues</h4>${li(e.cues)}<h4>Common mistake</h4>${li(e.pit)}<h4>Make it easier</h4>${li(e.mod)}<h4>Make it harder</h4>${li(e.prog)}
+  <div class="row" style="margin-top:18px"><button class="btn" id="shGo">Do 3 × 10 now</button></div>`;
+  $('#sheet').classList.remove('hide');$('#shX').focus();
+  $('#shX').onclick=closeSheet;$('#shGo').onclick=()=>{closeSheet();startPlan(e.name,[[e.name,defBand(e)]],30)};}
+function closeSheet(){$('#sheet').classList.add('hide');$('#shBody').innerHTML=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+/* player */
+let P=null,tick=null;
+function startPlan(name,list,rest){
+  const steps=[];list.forEach(([n,band],i)=>{for(let s=1;s<=3;s++){steps.push({t:'set',n,band,s});if(!(i===list.length-1&&s===3))steps.push({t:'rest',sec:rest})}});
+  const band={};list.forEach(([n,b])=>{const u=lastUse(n);band[n]=u?u.b:b});P={name,steps,i:0,start:Date.now(),band,done:{}};$('#player').classList.remove('hide');document.body.style.overflow='hidden';render();}
+function nextSet(i){for(let j=i+1;j<P.steps.length;j++)if(P.steps[j].t==='set')return P.steps[j];return null}
+function render(){clearInterval(tick);const st=P.steps[P.i],pct=Math.round(100*P.i/P.steps.length);
+  const top=`<div class="ptop"><span>${esc(P.name)}</span><button id="pX">End</button></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  if(!st){finish(top);return}
+  if(st.t==='set'){const e=byName[st.n]||{cues:[],v:''};
+    $('#player').innerHTML=top+`<div class="pmain">${clip(e,'pclip')}<div class="plab">Set ${st.s} of 3</div>${st.s===1?(u=>u?`<div style="font-size:13px;color:#a1a1aa">Last time: ${esc(u.b)} band</div>`:'')(lastUse(st.n)):''}<h2 class="pname">${esc(st.n)}</h2>
+    <div class="preps">10<small>reps</small></div><ul class="pcues">${e.cues.slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+    <div class="bpick" role="group" aria-label="Band used"><span>Band</span>${BANDS.map(b=>`<button data-b="${b}" aria-pressed="${P.band[st.n]===b}">${b}</button>`).join('')}</div>
+    ${e.v?`<a href="${ytLink(e.v)}" target="_blank" rel="noopener" style="color:#a1a1aa;font-size:14px">▶ Check the form video</a>`:''}</div>
+    <div class="pbtns"><button class="btn" id="pDone">Done set</button></div>`;
+    document.querySelectorAll('.bpick [data-b]').forEach(b=>b.onclick=()=>{P.band[st.n]=b.dataset.b;document.querySelectorAll('.bpick [data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    $('#pDone').onclick=()=>{P.done[st.n]={b:P.band[st.n],s:st.s};const lb=store.get('bf_bands',{});lb[st.n]=P.band[st.n];store.set('bf_bands',lb);P.i++;render()};
+  }else{const nx=nextSet(P.i),end=Date.now()+st.sec*1000;
+    $('#player').innerHTML=top+`<div class="pmain"><div class="plab">Rest</div>
+    <svg class="tring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#2c2c32" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#d62828" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/><text id="sec" x="60" y="72" text-anchor="middle" fill="#fff" font-size="36" font-weight="900" font-family="Inter,sans-serif">${st.sec}</text></svg>
+    <div style="color:#a1a1aa;font-size:14px">Up next</div>${clip(byName[nx.n],'pclip sm')}<h2 class="pname" style="font-size:clamp(22px,6vw,30px)">${esc(nx.n)}</h2><div class="plab" style="color:#d4d4d8">Set ${nx.s} of 3 · ${esc(P.band[nx.n])} band</div></div>
+    <div class="pbtns"><button class="btn ghost" id="pAdd">+15 s</button><button class="btn" id="pSkip">Skip rest</button></div>`;
+    let stop=end;const upd=()=>{const left=Math.max(0,stop-Date.now()),s=Math.ceil(left/1000);
+      $('#sec').textContent=s;$('#arc').setAttribute('stroke-dashoffset',(326.7*(1-left/(st.sec*1000))).toFixed(1));
+      if(left<=0){if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}P.i++;render()}};
+    upd();tick=setInterval(upd,250);
+    $('#pSkip').onclick=()=>{P.i++;render()};$('#pAdd').onclick=()=>{stop+=15000;st.sec+=15};}
+  $('#pX').onclick=()=>{if(P.i>0&&!P.ended&&!confirmEnd())return;closePlayer()};}
+function confirmEnd(){return true}
+function finish(top){const exact=(Date.now()-P.start)/60000,mins=Math.max(1,Math.round(exact)),sets=P.steps.filter(s=>s.t==='set').length,kcal=kcalFor(exact);
+  const log=store.get('bf_log',[]);log.unshift({n:P.name,d:Date.now(),m:mins,s:sets,k:kcal,ex:Object.entries(P.done).map(([n,o])=>({n,b:o.b,s:o.s}))});store.set('bf_log',log.slice(0,500));P.ended=true;
+  $('#player').innerHTML=top.replace('width:100%','width:100%')+`<div class="pmain"><div class="plab">Workout complete</div><h2 class="pname">Nice work 💪</h2>
+  <div class="preps">${sets}<small>sets in ${mins} min</small></div>${kcal!=null?`<div class="kc">🔥 ~${kcal} kcal burned</div>`:`<a href="#me" class="kc" id="pMe" style="font-size:15px;color:#a1a1aa">Add your weight in Me to see calories burned</a>`}<p style="color:#d4d4d8;margin:0">Saved to your log. Never miss twice.</p></div>
+  <div class="pbtns"><button class="btn" id="pFin">Done</button><a class="btn ghost" href="https://youtube.com/@bandfitness" target="_blank" rel="noopener">More workouts on YouTube</a></div>`;
+  $('#pFin').onclick=()=>{closePlayer();location.hash='log'};$('#pX').onclick=closePlayer;const pm=$('#pMe');if(pm)pm.onclick=()=>closePlayer();}
+function closePlayer(){clearInterval(tick);$('#player').classList.add('hide');$('#player').innerHTML='';document.body.style.overflow='';P=null;if(location.hash==='#log')renderLog()}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').classList.contains('hide'))closeSheet()}});
+
+/* profile + calories */
+const MET=3.5; /* resistance band training, moderate effort (Compendium of Physical Activities) */
+const prof=()=>store.get('bf_profile',{});
+function bmrOf(p){if(!(p.w&&p.h&&p.a&&p.s))return null;return Math.round(10*p.w+6.25*p.h-5*p.a+(p.s==='m'?5:-161))}
+function kcalFor(min){const p=prof();if(!p.w||!min)return null;const b=bmrOf(p);
+  return Math.max(1,Math.round(b?MET*b/1440*min:MET*p.w*min/60))}
+function renderMe(){const p=prof();$('#pfW').value=p.w||'';$('#pfH').value=p.h||'';$('#pfA').value=p.a||'';$('#pfS').value=p.s||'';
+  const b=bmrOf(p),k15=kcalFor(15);
+  $('#bmr').innerHTML=!p.w?'<p class="note">Add your weight to start seeing calories burned on each workout and in your log.</p>':
+   `<b>A 15-minute band workout burns about ${k15} kcal for you.</b>${b?`<p class="note" style="margin-top:6px">Resting burn: about ${b} kcal a day (Mifflin-St Jeor).</p>`:''}<p class="note" style="margin-top:6px">Estimates only, based on moderate-effort resistance training. Real numbers vary with effort and rest times.</p>`}
+$('#meForm').addEventListener('submit',e=>{e.preventDefault();const n=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:undefined};
+  store.set('bf_profile',{w:n('#pfW'),h:n('#pfH'),a:n('#pfA'),s:$('#pfS').value||undefined});renderMe();
+  const b=$('#pfSave');b.textContent='Saved ✓';setTimeout(()=>b.textContent='Save',1500)});
+
+/* log */
+$('#loglist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed){store.set('bf_log',store.get('bf_log',[]).filter(l=>String(l.d)!==b.dataset.del));renderLog();return}
+  b.dataset.armed='1';b.textContent='Tap to confirm';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete';b.classList.remove('arm')}},3000)});
+function wkStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function renderLog(){const log=store.get('bf_log',[]),now=Date.now(),ws=wkStart(now);
+  $('#sTotal').textContent=log.length;$('#sWeek').textContent=log.filter(l=>l.d>=ws).length;
+  let streak=0,w=ws;while(log.some(l=>l.d>=w&&l.d<w+6048e5)){streak++;w-=6048e5}
+  if(!log.some(l=>l.d>=ws)&&log.some(l=>l.d>=ws-6048e5&&l.d<ws)){streak=0;w=ws-6048e5;while(log.some(l=>l.d>=w&&l.d<w+6048e5)){streak++;w-=6048e5}}
+  $('#sStreak').textContent=streak;
+  const wk=log.filter(l=>l.d>=ws),kc=wk.reduce((a,l)=>a+(l.k??kcalFor(l.m)??0),0);$('#sKcal').textContent=prof().w?('~'+kc):'–';$('#sKcalL').textContent=prof().w?'kcal burned this week':'kcal this week · add your weight in Me';
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  $('#weekgrid').innerHTML=days.map((d,i)=>{const a=ws+i*864e5,on=log.some(l=>l.d>=a&&l.d<a+864e5);return `<div><i class="${on?'on':''}"></i>${d}</div>`}).join('');
+  $('#loglist').innerHTML=log.length?log.slice(0,60).map(l=>`<div class="card logi"><span><b>${esc(l.n)}</b><br><small>${l.s} sets · ${l.m} min${(k=>k!=null?` · ~${k} kcal`:'')(l.k??kcalFor(l.m))}</small>${(l.ex||[]).length?`<ul class="lex">${l.ex.map(x=>`<li>${esc(x.n)} <span class="bdg">${esc(x.b)}</span></li>`).join('')}</ul>`:''}</span><span class="lr"><small>${new Date(l.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small><button class="del" data-del="${l.d}" aria-label="Delete ${esc(l.n)} workout">Delete</button></span></div>`).join(''):'<p class="lead">No workouts yet. Pick one from Workouts and press Start.</p>';}
+
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#a2hs').classList.remove('hide');else $('#a2hs').classList.add('hide');
+show();
+}
+</script>
+</body>
+</html>
